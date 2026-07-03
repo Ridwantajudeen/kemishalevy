@@ -8,6 +8,19 @@ import {
   whatIDoCards,
 } from '../lib/constants'
 
+const youtubePreviews = [
+  {
+    id: 'tNNPr7QtXVI',
+    title: 'Parenting with Purpose',
+    description: 'A short highlight from her recent parenting and family advice series.',
+  },
+  {
+    id: 'eN3j3rNPp7o',
+    title: 'Wellness and Everyday Life',
+    description: 'A peek into her thoughtful wellness content and daily routines.',
+  },
+]
+
 export function Home() {
   return (
     <div className="home-shell">
@@ -106,6 +119,78 @@ export function Home() {
               )}
             </article>
           ))}
+        </div>
+      </section>
+
+      <section className="youtube-preview-section">
+        <div className="youtube-section-shell">
+          <div className="section-header youtube-section-header">
+            <div>
+              <p className="section-kicker">YouTube highlights</p>
+              <h2 className="section-title">
+                Watch <em>her videos</em>
+              </h2>
+            </div>
+            <p className="section-subtitle">
+              Preview recent clips from her channel, styled as a cinematic showcase.
+            </p>
+          </div>
+
+          <div className="youtube-showcase-grid">
+            <a
+              href={`https://www.youtube.com/watch?v=${youtubePreviews[0].id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="youtube-featured-card"
+            >
+              <div className="youtube-featured-media">
+                <img
+                  src={`https://img.youtube.com/vi/${youtubePreviews[0].id}/hqdefault.jpg`}
+                  alt={youtubePreviews[0].title}
+                  className="youtube-featured-image"
+                />
+                <div className="youtube-play-badge">
+                  <span>Watch now</span>
+                </div>
+              </div>
+              <div className="youtube-featured-content">
+                <p className="youtube-card-kicker">Featured video</p>
+                <h3 className="youtube-card-title">{youtubePreviews[0].title}</h3>
+                <p className="youtube-card-description">{youtubePreviews[0].description}</p>
+                <div className="youtube-card-footer">
+                  <span className="youtube-card-meta">YouTube preview</span>
+                  <span className="youtube-link">Open video →</span>
+                </div>
+              </div>
+            </a>
+
+            <div className="youtube-card-stack">
+              {youtubePreviews.slice(1).map((video) => (
+                <a
+                  key={video.id}
+                  href={`https://www.youtube.com/watch?v=${video.id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="youtube-inline-card"
+                >
+                  <div className="youtube-inline-thumb">
+                    <img
+                      src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
+                      alt={video.title}
+                      className="youtube-inline-thumb-image"
+                    />
+                    <span className="youtube-inline-play">Play</span>
+                  </div>
+                  <div className="youtube-inline-content">
+                    <p className="youtube-card-kicker">Latest upload</p>
+                    <h3 className="youtube-inline-title">{video.title}</h3>
+                    <p className="youtube-inline-description">{video.description}</p>
+                    <span className="youtube-link">Watch content →</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 

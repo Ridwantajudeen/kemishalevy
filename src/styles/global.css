@@ -841,6 +841,270 @@ textarea {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
+.youtube-preview-section {
+  position: relative;
+  padding: 104px 72px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at top right, rgba(196, 120, 142, 0.12), transparent 30%),
+    radial-gradient(circle at bottom left, rgba(201, 168, 76, 0.14), transparent 26%),
+    linear-gradient(180deg, #fffdf8 0%, #fbf5ea 100%);
+  border-top: 1px solid #f3e4cf;
+  border-bottom: 1px solid #f3e4cf;
+}
+
+.youtube-preview-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(42, 26, 62, 0.03) 1px, transparent 1px) 0 0 / 72px 72px,
+    linear-gradient(0deg, rgba(42, 26, 62, 0.03) 1px, transparent 1px) 0 0 / 72px 72px;
+  opacity: 0.28;
+  pointer-events: none;
+}
+
+.youtube-preview-section > * {
+  position: relative;
+  z-index: 1;
+}
+
+.youtube-section-shell {
+  width: min(100%, 1280px);
+  margin: 0 auto;
+}
+
+.youtube-section-header {
+  align-items: end;
+}
+
+.youtube-showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: 28px;
+  align-items: stretch;
+  margin-top: 28px;
+}
+
+.youtube-showcase-grid--compact {
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+}
+
+.youtube-featured-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(320px, 1fr) auto;
+  overflow: hidden;
+  border-radius: 30px;
+  border: 1px solid rgba(196, 120, 142, 0.16);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 24px 60px rgba(42, 26, 62, 0.12);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.youtube-featured-card:hover,
+.youtube-featured-card:focus-visible {
+  transform: translateY(-6px);
+  box-shadow: 0 28px 70px rgba(42, 26, 62, 0.18);
+  border-color: rgba(196, 120, 142, 0.28);
+}
+
+.youtube-featured-media {
+  position: relative;
+  overflow: hidden;
+  min-height: 320px;
+  background: linear-gradient(135deg, #ead7e4 0%, #f6e8d6 100%);
+}
+
+.youtube-featured-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(7, 10, 20, 0.08) 0%, rgba(7, 10, 20, 0.58) 100%),
+    linear-gradient(135deg, rgba(196, 120, 142, 0.06), rgba(201, 168, 76, 0.06));
+}
+
+.youtube-featured-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.01);
+}
+
+.youtube-play-badge {
+  position: absolute;
+  left: 22px;
+  bottom: 22px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+  backdrop-filter: blur(14px);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.youtube-play-badge::before,
+.youtube-inline-play::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-style: solid;
+  border-width: 6px 0 6px 10px;
+  border-color: transparent transparent transparent currentColor;
+  display: inline-block;
+}
+
+.youtube-featured-content {
+  display: grid;
+  gap: 14px;
+  padding: 26px 28px 30px;
+}
+
+.youtube-card-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rose);
+}
+
+.youtube-card-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.2vw, 36px);
+  line-height: 1.06;
+  color: var(--ink);
+}
+
+.youtube-card-description {
+  color: #5a6478;
+  font-size: 15px;
+  line-height: 1.8;
+  max-width: 56ch;
+}
+
+.youtube-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.youtube-card-meta {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a7e71;
+}
+
+.youtube-link {
+  color: var(--rose);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.youtube-card-stack {
+  display: grid;
+  gap: 20px;
+}
+
+.youtube-inline-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  overflow: hidden;
+  border-radius: 26px;
+  border: 1px solid rgba(42, 26, 62, 0.08);
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 16px 36px rgba(42, 26, 62, 0.08);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.youtube-inline-card:hover,
+.youtube-inline-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 44px rgba(42, 26, 62, 0.12);
+  border-color: rgba(196, 120, 142, 0.2);
+}
+
+.youtube-inline-thumb {
+  position: relative;
+  overflow: hidden;
+  min-height: 240px;
+  background: linear-gradient(135deg, #ead7e4 0%, #f6e8d6 100%);
+}
+
+.youtube-inline-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(7, 10, 20, 0.1), rgba(7, 10, 20, 0.22));
+}
+
+.youtube-inline-thumb-image {
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  object-fit: cover;
+}
+
+.youtube-inline-play {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.youtube-inline-content {
+  display: grid;
+  gap: 12px;
+  align-content: center;
+  padding: 22px 24px 26px;
+}
+
+.youtube-inline-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.youtube-inline-description {
+  color: #5a6478;
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.youtube-link:hover,
+.youtube-link:focus-visible {
+  text-decoration: underline;
+}
+
 .cta-banner {
   background: linear-gradient(180deg, #fbf0f3 0%, #f9e8ee 100%);
   padding: 72px;
@@ -1143,6 +1407,36 @@ textarea {
   font-weight: 300;
   color: #5c5248;
   line-height: 1.8;
+}
+
+@media (max-width: 1024px) {
+  .youtube-preview-section {
+    padding: 88px 48px;
+  }
+
+  .youtube-showcase-grid,
+  .youtube-showcase-grid--compact {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .youtube-preview-section {
+    padding: 72px 20px;
+  }
+
+  .youtube-card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .youtube-inline-card {
+    grid-template-columns: 1fr;
+  }
+
+  .youtube-inline-thumb-image {
+    min-height: 240px;
+  }
 }
 
 .about-timeline,
