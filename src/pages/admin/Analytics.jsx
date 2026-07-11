@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getAnalyticsSummary } from '../../lib/analytics'
 
@@ -10,7 +10,6 @@ const initialAnalytics = {
   bookingSubmissions: 0,
   conversionRate: 0,
   topPages: [],
-  topSources: [],
   eventBreakdown: [],
   dailyPageViews: [],
   recentEvents: [],
@@ -84,13 +83,18 @@ function BarChart({ data }) {
   )
 }
 
-function DonutChart({ segments }) {
+function VisitorBookingPie({ uniqueVisitors, bookingSubmissions }) {
+  const segments = [
+    { label: 'Unique visitors', value: uniqueVisitors, color: '#2a1a3e' },
+    { label: 'Bookings', value: bookingSubmissions, color: '#c4788e' },
+  ]
+
   const total = segments.reduce((sum, item) => sum + item.value, 0)
 
   if (!total) {
     return (
       <div className="grid min-h-[260px] place-items-center rounded-[1.75rem] border border-[#ede5dc] bg-[#fffdf8] text-sm text-[#5c5248]">
-        No traffic source data yet.
+        No visitor or booking data yet.
       </div>
     )
   }
@@ -111,19 +115,21 @@ function DonutChart({ segments }) {
     .parts.join(', ')
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <div
-        className="relative grid h-72 w-72 place-items-center rounded-full shadow-[0_24px_60px_rgba(10,22,40,0.12)]"
-        style={{ background: `conic-gradient(${gradient})` }}
-      >
-        <div className="grid h-40 w-40 place-items-center rounded-full border border-white/80 bg-[#0f1724] text-center text-white shadow-[0_16px_40px_rgba(15,23,36,0.3)]">
-          <div>
-            <div className="text-xs uppercase tracking-[0.18em] text-white/65">Traffic mix</div>
-            <div className="mt-2 font-display text-4xl">{formatNumber(total)}</div>
-            <div className="mt-1 text-xs text-white/70">page views</div>
+      <div className="flex flex-col items-center gap-6">
+        <div
+          className="relative grid aspect-square w-full max-w-[18rem] place-items-center rounded-full shadow-[0_24px_60px_rgba(10,22,40,0.12)]"
+          style={{ background: `conic-gradient(${gradient})` }}
+        >
+          <div className="grid h-40 w-40 max-w-[65%] place-items-center rounded-full border border-white/80 bg-[#0f1724] text-center text-white shadow-[0_16px_40px_rgba(15,23,36,0.3)]">
+            <div>
+              <div className="text-xs uppercase tracking-[0.18em] text-white/65">
+                Visitors vs bookings
+              </div>
+              <div className="mt-2 font-display text-4xl">{formatNumber(total)}</div>
+              <div className="mt-1 text-xs text-white/70">combined total</div>
+            </div>
           </div>
         </div>
-      </div>
 
       <div className="grid w-full gap-3 sm:grid-cols-2">
         {segments.map((segment) => (
@@ -231,16 +237,6 @@ export function Analytics() {
     }
   }, [])
 
-  const sourceSegments = useMemo(
-    () =>
-      analytics.topSources.map((item, index) => ({
-        label: item.source,
-        value: item.count,
-        color: ['#2a1a3e', '#c4788e', '#c69b4c', '#4c8f7a', '#5f6df0'][index % 5],
-      })),
-    [analytics.topSources],
-  )
-
   const metricCards = [
     {
       label: 'Page views',
@@ -284,17 +280,17 @@ export function Analytics() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               to="/admin/dashboard"
-              className="inline-flex items-center justify-center rounded-full border border-white/15 bg-[#f7f1e7] px-5 py-3 text-sm font-semibold text-[#18120f] shadow-[0_14px_30px_rgba(255,255,255,0.12)] transition hover:translate-y-[-1px] hover:bg-[#fff8ec]"
+              className="inline-flex w-full items-center justify-center rounded-full border border-white/15 bg-[#f7f1e7] px-5 py-3 text-sm font-semibold text-[#18120f] shadow-[0_14px_30px_rgba(255,255,255,0.12)] transition hover:translate-y-[-1px] hover:bg-[#fff8ec] sm:w-auto"
             >
               Back to bookings
             </Link>
             <button
               type="button"
               onClick={loadAnalytics}
-              className="inline-flex items-center justify-center rounded-full border border-[#f0d38a]/35 bg-[#c4788e] px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(196,120,142,0.24)] transition hover:bg-[#d48aa0]"
+              className="inline-flex w-full items-center justify-center rounded-full border border-[#f0d38a]/35 bg-[#c4788e] px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(196,120,142,0.24)] transition hover:bg-[#d48aa0] sm:w-auto"
             >
               Refresh data
             </button>
@@ -343,20 +339,23 @@ export function Analytics() {
 
         <div className="rounded-[2rem] border border-[#ede5dc] bg-[#0f1724] p-6 text-white shadow-[0_18px_50px_rgba(10,22,40,0.1)]">
           <div className="flex flex-col gap-2">
-            <p className="section-kicker text-[#f0d38a]">Traffic sources</p>
-            <h2 className="mt-2 font-display text-3xl text-white">Where visitors are coming from</h2>
+            <p className="section-kicker text-[#f0d38a]">Audience split</p>
+            <h2 className="mt-2 font-display text-3xl text-white">Unique visitors vs bookings</h2>
             <p className="text-sm text-white/68">
-              The chart highlights the strongest referrer buckets in the current dataset.
+              This shows how many people visited versus how many bookings were submitted.
             </p>
           </div>
 
           <div className="mt-6">
             {loading ? (
               <div className="grid min-h-[260px] place-items-center rounded-[1.75rem] border border-white/10 bg-white/5 text-sm text-white/70">
-                Loading sources...
+                Loading audience split...
               </div>
             ) : (
-              <DonutChart segments={sourceSegments} />
+              <VisitorBookingPie
+                uniqueVisitors={analytics.uniqueVisitors}
+                bookingSubmissions={analytics.bookingSubmissions}
+              />
             )}
           </div>
         </div>
