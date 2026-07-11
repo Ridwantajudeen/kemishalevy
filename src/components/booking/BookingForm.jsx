@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BookingSuccess } from './BookingSuccess'
 import { submitBookingRequest } from '../../lib/bookings'
+import { trackBookingFormOpened, trackBookingSubmitted } from '../../lib/analytics'
 
 const notaryServices = [
   'General notary appointment',
@@ -26,6 +27,10 @@ export function BookingForm() {
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  useEffect(() => {
+    trackBookingFormOpened('/notary')
+  }, [])
+
   const handleChange = (event) => {
     const { name, value } = event.target
     setForm((current) => ({ ...current, [name]: value }))
@@ -47,6 +52,11 @@ export function BookingForm() {
         setError(result.error.message || 'We could not submit your booking request.')
         return
       }
+
+      trackBookingSubmitted('/notary', {
+        service: form.service,
+        preferredDate: form.preferredDate,
+      })
 
       setSubmittedBooking({
         ...form,

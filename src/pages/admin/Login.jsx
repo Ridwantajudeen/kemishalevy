@@ -30,7 +30,7 @@ export function Login() {
   }
 
   return (
-    <div className="mx-auto max-w-md rounded-4xl border border-[#ede5dc] bg-white p-10 shadow-[0_18px_50px_rgba(10,22,40,0.08)] text-[#1c1612]">
+    <div className="mx-auto max-w-md rounded-[2rem] border border-[#ede5dc] bg-white p-10 shadow-[0_18px_50px_rgba(10,22,40,0.08)] text-[#1c1612]">
       <p className="section-kicker">Admin access</p>
       <div className="h-4" />
 
@@ -55,7 +55,7 @@ export function Login() {
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             className="rounded-2xl border border-[#ede5dc] bg-[#fffcf8] px-4 py-3 text-[#1c1612] outline-none placeholder:text-[#8e8579]"
-            placeholder="••••••••"
+            placeholder="Enter your password"
           />
         </label>
 

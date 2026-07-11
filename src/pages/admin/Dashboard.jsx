@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useBookings } from '../../hooks/useBookings'
 
 const statusOptions = ['all', 'pending', 'confirmed', 'cancelled', 'done']
@@ -45,6 +46,26 @@ function getDefaultNote(status, booking) {
   }
 }
 
+function StatCard({ label, value, detail, accent = 'gold' }) {
+  const toneMap = {
+    gold: 'from-[#c69b4c] to-[#f0d38a]',
+    rose: 'from-[#c4788e] to-[#f3b5c3]',
+    navy: 'from-[#2a1a3e] to-[#5f4b8b]',
+    sage: 'from-[#4c8f7a] to-[#90c8b7]',
+  }
+
+  return (
+    <div className="rounded-[1.75rem] border border-white/70 bg-white/85 p-5 shadow-[0_16px_40px_rgba(10,22,40,0.07)] backdrop-blur-sm">
+      <div className={`h-1.5 w-16 rounded-full bg-gradient-to-r ${toneMap[accent] || toneMap.gold}`} />
+      <p className="mt-4 text-xs font-semibold uppercase tracking-[0.18em] text-[#7a6d61]">
+        {label}
+      </p>
+      <p className="mt-3 font-display text-4xl leading-none text-[#18120f]">{value}</p>
+      {detail ? <p className="mt-3 text-sm leading-6 text-[#5c5248]">{detail}</p> : null}
+    </div>
+  )
+}
+
 function StatusEditor({ draft, saving, error, onClose, onChange, onSave }) {
   if (!draft) {
     return null
@@ -68,16 +89,17 @@ function StatusEditor({ draft, saving, error, onClose, onChange, onSave }) {
   const isNoteRequired = draft.status !== 'done'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4 py-6 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-3xl border border-[#ede5dc] bg-white p-6 shadow-[0_24px_80px_rgba(10,22,40,0.18)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4 py-6 backdrop-blur-sm">
+      <div className="w-full max-w-2xl rounded-[2rem] border border-[#ede5dc] bg-white p-6 shadow-[0_24px_80px_rgba(10,22,40,0.18)] sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="section-kicker">Booking action</p>
-            <h2 className="mt-2 text-2xl font-semibold text-[#1c1612]">
+            <h2 className="mt-2 font-display text-3xl text-[#1c1612]">
               {titleMap[draft.status] || 'Update booking'}
             </h2>
             <p className="mt-2 text-sm text-[#5c5248]">
-              Booking <span className="font-semibold">{draft.booking.booking_number || draft.booking.id}</span>
+              Booking{' '}
+              <span className="font-semibold">{draft.booking.booking_number || draft.booking.id}</span>
             </p>
           </div>
 
@@ -138,6 +160,44 @@ export function Dashboard() {
   const [saving, setSaving] = useState(false)
   const [actionError, setActionError] = useState('')
 
+  const bookingStats = useMemo(() => {
+    const counts = bookings.reduce(
+      (accumulator, booking) => {
+        accumulator.total += 1
+        accumulator[booking.status] = (accumulator[booking.status] || 0) + 1
+        return accumulator
+      },
+      { total: 0, pending: 0, confirmed: 0, cancelled: 0, done: 0 },
+    )
+
+    return [
+      {
+        label: 'Total requests',
+        value: counts.total,
+        detail: 'Every booking request in the system.',
+        accent: 'gold',
+      },
+      {
+        label: 'Pending',
+        value: counts.pending,
+        detail: 'Needs a quick review from the admin.',
+        accent: 'rose',
+      },
+      {
+        label: 'Confirmed',
+        value: counts.confirmed,
+        detail: 'Ready and scheduled with confidence.',
+        accent: 'navy',
+      },
+      {
+        label: 'Completed',
+        value: counts.done,
+        detail: 'Closed out and marked as finished.',
+        accent: 'sage',
+      },
+    ]
+  }, [bookings])
+
   const filteredBookings = bookings.filter((booking) => {
     const statusMatches = statusFilter === 'all' || booking.status === statusFilter
 
@@ -187,11 +247,7 @@ export function Dashboard() {
     setSaving(true)
     setActionError('')
 
-    const result = await updateBookingStatus(
-      draft.booking.id,
-      draft.status,
-      draft.note.trim(),
-    )
+    const result = await updateBookingStatus(draft.booking.id, draft.status, draft.note.trim())
 
     setSaving(false)
 
@@ -204,47 +260,85 @@ export function Dashboard() {
   }
 
   return (
-    <div className="space-y-10">
-      <section className="rounded-4xl border border-[#ede5dc] bg-white p-10 shadow-[0_18px_50px_rgba(10,22,40,0.08)]">
-        <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
-          <div className="max-w-2xl">
-            <p className="section-kicker">Admin dashboard</p>
-            <h1 className="section-title">Manage booking requests</h1>
-            <p className="section-subtitle text-[#5c5248]">
-              Review new requests, search by booking number, update statuses, and keep the queue moving.
+    <div className="space-y-8">
+      <section className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-[linear-gradient(135deg,#fffdf8_0%,#f6efe6_45%,#fff4f7_100%)] p-8 shadow-[0_18px_60px_rgba(10,22,40,0.08)] sm:p-10">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(196,120,142,0.18),transparent_26%),radial-gradient(circle_at_bottom_left,rgba(191,155,78,0.16),transparent_28%)]" />
+        <div className="relative flex flex-col gap-8 xl:flex-row xl:items-end xl:justify-between">
+          <div className="max-w-3xl">
+            <p className="section-kicker">Bookings desk</p>
+            <h1 className="mt-3 font-display text-5xl leading-[0.95] text-[#18120f] sm:text-6xl">
+              Manage booking requests
+            </h1>
+            <p className="mt-4 max-w-2xl text-base leading-8 text-[#5c5248] sm:text-lg">
+              Review incoming requests, update statuses, and keep the workflow moving without
+              sacrificing the polish of the brand.
             </p>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-2 text-sm text-[#5c5248]">
-              Filter
-              <select
-                value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value)}
-                className="rounded-2xl border border-[#ede5dc] bg-[#fffcf8] px-4 py-3 text-[#1c1612] outline-none"
-              >
-                {statusOptions.map((option) => (
-                  <option key={option} value={option} className="text-[#1c1612]">
-                    {option === 'all' ? 'All' : option}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className="grid gap-2 text-sm text-[#5c5248]">
-              Search
-              <input
-                value={searchQuery}
-                onChange={(event) => setSearchQuery(event.target.value)}
-                placeholder="Booking number, name, phone..."
-                className="rounded-2xl border border-[#ede5dc] bg-[#fffcf8] px-4 py-3 text-[#1c1612] outline-none"
-              />
-            </label>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/admin/analytics"
+              className="inline-flex items-center justify-center rounded-full bg-[#2a1a3e] px-5 py-3 text-sm font-semibold text-white shadow-[0_14px_30px_rgba(42,26,62,0.18)] transition hover:translate-y-[-1px]"
+            >
+              Open analytics
+            </Link>
+            <Link
+              to="/"
+              className="inline-flex items-center justify-center rounded-full border border-[#ede5dc] bg-white/80 px-5 py-3 text-sm font-semibold text-[#1c1612] transition hover:border-[#d7c9ba]"
+            >
+              View site
+            </Link>
           </div>
+        </div>
+
+        <div className="relative mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {bookingStats.map((item) => (
+            <StatCard key={item.label} {...item} />
+          ))}
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-4xl border border-[#ede5dc] bg-white shadow-[0_18px_50px_rgba(10,22,40,0.08)]">
+      <section className="overflow-hidden rounded-[2rem] border border-[#ede5dc] bg-white shadow-[0_18px_50px_rgba(10,22,40,0.08)]">
+        <div className="border-b border-[#ede5dc] bg-[#fffcf8] px-6 py-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="section-kicker">Queue</p>
+              <h2 className="mt-2 font-display text-3xl text-[#18120f]">Current bookings</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5c5248]">
+                Filter the queue, search by customer details, and keep the response flow neat and
+                fast.
+              </p>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="grid gap-2 text-sm text-[#5c5248]">
+                Filter
+                <select
+                  value={statusFilter}
+                  onChange={(event) => setStatusFilter(event.target.value)}
+                  className="rounded-2xl border border-[#ede5dc] bg-white px-4 py-3 text-[#1c1612] outline-none"
+                >
+                  {statusOptions.map((option) => (
+                    <option key={option} value={option} className="text-[#1c1612]">
+                      {option === 'all' ? 'All statuses' : option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="grid gap-2 text-sm text-[#5c5248]">
+                Search
+                <input
+                  value={searchQuery}
+                  onChange={(event) => setSearchQuery(event.target.value)}
+                  placeholder="Booking number, name, phone..."
+                  className="rounded-2xl border border-[#ede5dc] bg-white px-4 py-3 text-[#1c1612] outline-none"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+
         {loading ? (
           <div className="p-8 text-[#5c5248]">Loading bookings...</div>
         ) : error ? (
@@ -252,64 +346,68 @@ export function Dashboard() {
         ) : filteredBookings.length === 0 ? (
           <div className="p-8 text-[#5c5248]">No bookings found.</div>
         ) : (
-          <table className="min-w-full divide-y divide-[#ede5dc] text-left text-sm">
-            <thead className="bg-[#fffcf8] text-[#5c5248]">
-              <tr>
-                <th className="px-4 py-4 font-semibold">Booking #</th>
-                <th className="px-4 py-4 font-semibold">Name</th>
-                <th className="px-4 py-4 font-semibold">Contact</th>
-                <th className="px-4 py-4 font-semibold">Service</th>
-                <th className="px-4 py-4 font-semibold">Date & time</th>
-                <th className="px-4 py-4 font-semibold">Status</th>
-                <th className="px-4 py-4 font-semibold">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#ede5dc] bg-white text-[#1c1612]">
-              {filteredBookings.map((booking) => (
-                <tr key={booking.id}>
-                  <td className="px-4 py-4 font-mono text-xs text-[#5c5248]">
-                    {booking.booking_number || booking.id}
-                  </td>
-                  <td className="px-4 py-4">{booking.full_name}</td>
-                  <td className="px-4 py-4 text-[#5c5248]">
-                    <div>{booking.phone}</div>
-                    <div className="text-xs text-[#9b8f84]">{booking.email || 'No email'}</div>
-                  </td>
-                  <td className="px-4 py-4 text-[#5c5248]">{booking.service}</td>
-                  <td className="px-4 py-4 text-[#5c5248]">
-                    <div>{booking.preferred_date}</div>
-                    <div className="text-xs text-[#9b8f84]">{booking.preferred_time}</div>
-                  </td>
-                  <td className="px-4 py-4">
-                    <div
-                      className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] ${getStatusClass(
-                        booking.status,
-                      )}`}
-                    >
-                      {booking.status}
-                    </div>
-                    {booking.status_note ? (
-                      <p className="mt-2 max-w-xs text-xs text-[#8a7e71]">{booking.status_note}</p>
-                    ) : null}
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="flex flex-wrap gap-2">
-                      {actionableStatuses.map((status) => (
-                        <button
-                          key={status}
-                          type="button"
-                          onClick={() => openAction(booking, status)}
-                          className="rounded-full border border-[#ede5dc] bg-[#fffcf8] px-3 py-2 text-xs font-semibold text-[#1c1612] transition hover:border-[#d7c9ba]"
-                        >
-                          {getActionLabel(status)}
-                        </button>
-                      ))}
-                    </div>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-[#ede5dc] text-left text-sm">
+              <thead className="bg-[#fffcf8] text-[#5c5248]">
+                <tr>
+                  <th className="px-4 py-4 font-semibold">Booking #</th>
+                  <th className="px-4 py-4 font-semibold">Name</th>
+                  <th className="px-4 py-4 font-semibold">Contact</th>
+                  <th className="px-4 py-4 font-semibold">Service</th>
+                  <th className="px-4 py-4 font-semibold">Date & time</th>
+                  <th className="px-4 py-4 font-semibold">Status</th>
+                  <th className="px-4 py-4 font-semibold">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#ede5dc] bg-white text-[#1c1612]">
+                {filteredBookings.map((booking) => (
+                  <tr key={booking.id} className="transition hover:bg-[#fffcf8]">
+                    <td className="px-4 py-4 font-mono text-xs text-[#5c5248]">
+                      {booking.booking_number || booking.id}
+                    </td>
+                    <td className="px-4 py-4 font-medium">{booking.full_name}</td>
+                    <td className="px-4 py-4 text-[#5c5248]">
+                      <div>{booking.phone}</div>
+                      <div className="text-xs text-[#9b8f84]">{booking.email || 'No email'}</div>
+                    </td>
+                    <td className="px-4 py-4 text-[#5c5248]">{booking.service}</td>
+                    <td className="px-4 py-4 text-[#5c5248]">
+                      <div>{booking.preferred_date}</div>
+                      <div className="text-xs text-[#9b8f84]">{booking.preferred_time}</div>
+                    </td>
+                    <td className="px-4 py-4">
+                      <div
+                        className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] ${getStatusClass(
+                          booking.status,
+                        )}`}
+                      >
+                        {booking.status}
+                      </div>
+                      {booking.status_note ? (
+                        <p className="mt-2 max-w-xs text-xs leading-6 text-[#8a7e71]">
+                          {booking.status_note}
+                        </p>
+                      ) : null}
+                    </td>
+                    <td className="px-4 py-4">
+                      <div className="flex flex-wrap gap-2">
+                        {actionableStatuses.map((status) => (
+                          <button
+                            key={status}
+                            type="button"
+                            onClick={() => openAction(booking, status)}
+                            className="rounded-full border border-[#ede5dc] bg-[#fffcf8] px-3 py-2 text-xs font-semibold text-[#1c1612] transition hover:border-[#d7c9ba] hover:bg-white"
+                          >
+                            {getActionLabel(status)}
+                          </button>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 
