@@ -4,6 +4,7 @@ export const navLinks = [
   { label: 'Books', href: '/#books' },
   { label: 'Ventures', href: '/#ventures' },
   { label: 'Content', href: '/#content' },
+  { label: 'Blogs', href: 'https://authors.tertulia.com/kemishalevy-draft41myrx/blog' },
 ]
 
 export const heroStats = [
