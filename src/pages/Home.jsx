@@ -21,6 +21,48 @@ const youtubePreviews = [
   },
 ]
 
+function CustomOrderIcon({ type }) {
+  return (
+    <svg
+      className="custom-order-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {type === 'shirt' && (
+        <>
+          <path d="M8 4 4 6l-2 5 4 2 2-2v9h8v-9l2 2 4-2-2-5-4-2h-2a2 2 0 0 1-4 0H8Z" />
+        </>
+      )}
+      {type === 'birthday' && (
+        <>
+          <path d="M4 12h16v8H4z" />
+          <path d="M4 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2" />
+          <path d="M9 7v2m6-2v2M9 4v1m6-1v1M8 20v-3m4 3v-3m4 3v-3" />
+        </>
+      )}
+      {type === 'personalized' && (
+        <>
+          <path d="M5 8h14l1 12H4L5 8Z" />
+          <path d="M9 8a3 3 0 0 1 6 0" />
+          <path d="M9 13h6m-3-3v6" />
+        </>
+      )}
+      {type === 'gift' && (
+        <>
+          <path d="M3 10h18v11H3zM2 7h20v3H2zM12 7v14" />
+          <path d="M12 7H8.5a2.5 2.5 0 1 1 2.4-3.2L12 7Zm0 0h3.5a2.5 2.5 0 1 0-2.4-3.2L12 7Z" />
+        </>
+      )}
+      {type === 'arrow' && <path d="M5 12h14m-6-6 6 6-6 6" />}
+    </svg>
+  )
+}
+
 export function Home() {
   return (
     <div className="home-shell">
@@ -142,7 +184,7 @@ export function Home() {
               rel="noreferrer"
               className="custom-orders-button"
             >
-              Start a custom order <span aria-hidden="true">↗</span>
+              Start a custom order <CustomOrderIcon type="arrow" />
             </a>
             <p className="custom-orders-note">Message me on Instagram to start your custom order.</p>
           </div>
@@ -154,7 +196,9 @@ export function Home() {
                 <h3>Custom T-shirts</h3>
                 <p>Personalized shirts for your people, event, message, or brand.</p>
               </div>
-              <span className="custom-order-mark" aria-hidden="true">✳</span>
+              <span className="custom-order-mark">
+                <CustomOrderIcon type="shirt" />
+              </span>
             </article>
             <article className="custom-order-card">
               <span className="custom-order-number">02</span>
@@ -162,7 +206,9 @@ export function Home() {
                 <h3>Birthday logos</h3>
                 <p>A custom look and personal details for a birthday celebration.</p>
               </div>
-              <span className="custom-order-mark" aria-hidden="true">✳</span>
+              <span className="custom-order-mark">
+                <CustomOrderIcon type="birthday" />
+              </span>
             </article>
             <article className="custom-order-card">
               <span className="custom-order-number">03</span>
@@ -170,7 +216,9 @@ export function Home() {
                 <h3>Personalized items</h3>
                 <p>Add a name, message, or design to make a favorite item your own.</p>
               </div>
-              <span className="custom-order-mark" aria-hidden="true">✳</span>
+              <span className="custom-order-mark">
+                <CustomOrderIcon type="personalized" />
+              </span>
             </article>
             <article className="custom-order-card">
               <span className="custom-order-number">04</span>
@@ -178,7 +226,9 @@ export function Home() {
                 <h3>Gifts &amp; more</h3>
                 <p>Thoughtful custom gifts and keepsakes for someone special.</p>
               </div>
-              <span className="custom-order-mark" aria-hidden="true">✳</span>
+              <span className="custom-order-mark">
+                <CustomOrderIcon type="gift" />
+              </span>
             </article>
           </div>
         </div>
