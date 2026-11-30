@@ -727,6 +727,157 @@ textarea {
   background: #fff;
 }
 
+.custom-orders-section {
+  position: relative;
+  overflow: hidden;
+  padding: 84px 72px;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(196, 120, 142, 0.2), transparent 32%),
+    radial-gradient(circle at 100% 100%, rgba(191, 155, 78, 0.12), transparent 34%),
+    linear-gradient(120deg, #111b33 0%, #1b2540 100%);
+  border-top: 1px solid rgba(191, 155, 78, 0.55);
+  border-bottom: 1px solid rgba(191, 155, 78, 0.55);
+}
+
+.custom-orders-inner {
+  width: min(100%, 1136px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(48px, 8vw, 112px);
+  align-items: center;
+}
+
+.custom-orders-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.custom-orders-copy .section-kicker {
+  color: #e4b2c0;
+  letter-spacing: 0.16em;
+}
+
+.custom-orders-copy .section-kicker::before {
+  content: '';
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  margin: 0 10px 3px 0;
+  background: var(--accent);
+}
+
+.custom-orders-title {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: clamp(42px, 5vw, 62px);
+  font-weight: 600;
+  line-height: 0.98;
+  color: #fffaf5;
+}
+
+.custom-orders-title em {
+  color: #e0c27f;
+  font-weight: 500;
+}
+
+.custom-orders-tagline {
+  margin-top: 12px;
+  color: #e4b2c0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-style: italic;
+}
+
+.custom-orders-description {
+  max-width: 440px;
+  margin-top: 22px;
+  color: #e0e4ed;
+  font-size: 15px;
+  font-weight: 300;
+  line-height: 1.85;
+}
+
+.custom-orders-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 30px;
+  padding: 14px 22px;
+  border: 1px solid #e0c27f;
+  border-radius: 4px;
+  background: #e0c27f;
+  color: #171d2d;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-orders-button:hover,
+.custom-orders-button:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.34);
+}
+
+.custom-orders-button span {
+  font-size: 16px;
+}
+
+.custom-orders-note {
+  margin-top: 12px;
+  color: #c5ccda;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.custom-orders-options {
+  display: grid;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.custom-order-card {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 24px;
+  gap: 16px;
+  align-items: start;
+  padding: 24px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.custom-order-number {
+  padding-top: 4px;
+  color: #e0c27f;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-style: italic;
+}
+
+.custom-order-card h3 {
+  color: #fffaf5;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.custom-order-card p {
+  max-width: 390px;
+  margin-top: 6px;
+  color: #c5ccda;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 1.7;
+}
+
+.custom-order-mark {
+  color: #e0c27f;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
 .venture-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1766,6 +1917,15 @@ textarea {
     grid-template-columns: 1fr;
   }
 
+  .custom-orders-section {
+    padding: 68px 32px;
+  }
+
+  .custom-orders-inner {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+
   .hero-left,
   .hero-right,
   .story-left,
@@ -1800,6 +1960,7 @@ textarea {
   .services-section,
   .books-section,
   .ventures-section,
+  .custom-orders-section,
   .footer-top,
   .footer-bottom,
   .cta-banner,
@@ -1858,6 +2019,21 @@ textarea {
   .venture-grid {
     grid-template-columns: 1fr;
     gap: 18px;
+  }
+
+  .custom-orders-section {
+    padding-top: 58px;
+    padding-bottom: 58px;
+  }
+
+  .custom-orders-inner {
+    gap: 34px;
+  }
+
+  .custom-order-card {
+    grid-template-columns: 30px minmax(0, 1fr) 18px;
+    gap: 12px;
+    padding: 20px 0;
   }
 
   .section-header,

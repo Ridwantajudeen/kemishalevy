@@ -3,6 +3,7 @@ export const navLinks = [
   { label: 'Notary', href: '/notary' },
   { label: 'Books', href: '/#books' },
   { label: 'Ventures', href: '/#ventures' },
+  { label: 'Customize', href: '/#custom-orders' },
   { label: 'Content', href: '/#content' },
   { label: 'Blogs', href: 'https://authors.tertulia.com/kemishalevy-draft41myrx/blog' },
 ]

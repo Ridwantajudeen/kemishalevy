@@ -122,6 +122,68 @@ export function Home() {
         </div>
       </section>
 
+      <section id="custom-orders" className="custom-orders-section">
+        <div className="custom-orders-inner">
+          <div className="custom-orders-copy">
+            <p className="section-kicker">Custom creations</p>
+            <h2 className="custom-orders-title">
+              Customized <em>just for you.</em>
+            </h2>
+            <p className="custom-orders-tagline">
+              If you can dream it, let&apos;s make it yours.
+            </p>
+            <p className="custom-orders-description">
+              Bring your idea for a celebration, a personal keepsake, or something completely
+              your own. There&apos;s something special about making it yours.
+            </p>
+            <a
+              href={externalLinks.instagram}
+              target="_blank"
+              rel="noreferrer"
+              className="custom-orders-button"
+            >
+              Start a custom order <span aria-hidden="true">↗</span>
+            </a>
+            <p className="custom-orders-note">Message me on Instagram to start your custom order.</p>
+          </div>
+
+          <div className="custom-orders-options" aria-label="Customization ideas">
+            <article className="custom-order-card">
+              <span className="custom-order-number">01</span>
+              <div>
+                <h3>Custom T-shirts</h3>
+                <p>Personalized shirts for your people, event, message, or brand.</p>
+              </div>
+              <span className="custom-order-mark" aria-hidden="true">✳</span>
+            </article>
+            <article className="custom-order-card">
+              <span className="custom-order-number">02</span>
+              <div>
+                <h3>Birthday logos</h3>
+                <p>A custom look and personal details for a birthday celebration.</p>
+              </div>
+              <span className="custom-order-mark" aria-hidden="true">✳</span>
+            </article>
+            <article className="custom-order-card">
+              <span className="custom-order-number">03</span>
+              <div>
+                <h3>Personalized items</h3>
+                <p>Add a name, message, or design to make a favorite item your own.</p>
+              </div>
+              <span className="custom-order-mark" aria-hidden="true">✳</span>
+            </article>
+            <article className="custom-order-card">
+              <span className="custom-order-number">04</span>
+              <div>
+                <h3>Gifts &amp; more</h3>
+                <p>Thoughtful custom gifts and keepsakes for someone special.</p>
+              </div>
+              <span className="custom-order-mark" aria-hidden="true">✳</span>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section className="youtube-preview-section">
         <div className="youtube-section-shell">
           <div className="section-header youtube-section-header">
