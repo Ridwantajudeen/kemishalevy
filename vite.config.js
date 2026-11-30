@@ -12,6 +12,60 @@ function apiDevMiddleware() {
           // Import the handlers dynamically
           const { default: bookingsHandler } = await import('./api/bookings.js')
           const { default: adminBookingsHandler } = await import('./api/admin/bookings.js')
+          const { default: adminCustomOrdersHandler } = await import('./api/admin/custom-orders.js')
+          const { default: customOrdersHandler } = await import('./api/custom-orders.js')
+
+          if (req.url.includes('/admin/custom-orders')) {
+            const wrappedRes = {
+              setHeader(name, value) {
+                res.setHeader(name, value)
+              },
+              status(code) {
+                res.statusCode = code
+                return this
+              },
+              json(data) {
+                res.setHeader('Content-Type', 'application/json')
+                res.end(JSON.stringify(data))
+              },
+            }
+
+            await adminCustomOrdersHandler(req, wrappedRes)
+            return
+          }
+
+          if (req.url.includes('/custom-orders') && req.method === 'POST') {
+            const wrappedRes = {
+              setHeader(name, value) {
+                res.setHeader(name, value)
+              },
+              status(code) {
+                res.statusCode = code
+                return this
+              },
+              json(data) {
+                res.setHeader('Content-Type', 'application/json')
+                res.end(JSON.stringify(data))
+              },
+            }
+
+            let body = ''
+            req.on('data', (chunk) => { body += chunk })
+            req.on('end', async () => {
+              try {
+                req.body = body
+                await customOrdersHandler(req, wrappedRes)
+              } catch (error) {
+                console.error('[CUSTOM ORDER API DEV] Error:', error)
+                if (!res.headersSent) {
+                  res.statusCode = 500
+                  res.setHeader('Content-Type', 'application/json')
+                  res.end(JSON.stringify({ error: 'The order request could not be processed.' }))
+                }
+              }
+            })
+            return
+          }
           
           // Admin endpoints
           if (req.url.includes('/admin/bookings')) {

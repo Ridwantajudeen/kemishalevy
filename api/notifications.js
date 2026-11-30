@@ -236,7 +236,7 @@ async function sendSmsMessage(message) {
   return { sent: true, skipped: false }
 }
 
-async function sendEmailMessage({ recipients, subject, html, text }) {
+async function sendEmailMessage({ recipients, subject, html, text, replyTo }) {
   const apiKey = process.env.RESEND_API_KEY?.trim()
   const from = normalizeEmailFrom(process.env.EMAIL_FROM)
   const to = normalizeRecipients(recipients)
@@ -258,6 +258,7 @@ async function sendEmailMessage({ recipients, subject, html, text }) {
         subject,
         html,
         text,
+        ...(replyTo ? { reply_to: replyTo } : {}),
       }),
     })
 
@@ -289,6 +290,71 @@ async function sendEmailMessage({ recipients, subject, html, text }) {
     })
     return { sent: false, skipped: false, reason: 'request_error', details }
   }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (character) => {
+    const entities = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }
+
+    return entities[character]
+  })
+}
+
+export async function notifyCustomOrderSubmission(order) {
+  const designDetails = order.has_design
+    ? [
+        [
+          'Design follow-up',
+          order.design_contact_preference === 'describe'
+            ? 'Customer describes their design below'
+            : 'Contact customer to discuss their design',
+        ],
+        ...(order.design_description ? [['Design description', order.design_description]] : []),
+      ]
+    : [['Customer wants a design created', order.needs_design ? 'Yes' : 'No']]
+
+  const detailsList = [
+    ['Name', order.full_name || 'Not provided'],
+    ['Email', order.email],
+    ['Item', order.item_type],
+    ['Size(s)', order.size || 'Not applicable / not provided'],
+    ['Quantity', order.quantity],
+    ['Customer has a design', order.has_design ? 'Yes' : 'No'],
+    ...designDetails,
+    ['Special note', order.special_note || 'None'],
+  ]
+
+  const text = [
+    'A new custom order request was submitted.',
+    '',
+    ...detailsList.map(([label, value]) => `${label}: ${value}`),
+    '',
+    'Website: https://kemishalevy.com',
+  ].join('\n')
+
+  const details = detailsList
+    .map(([label, value]) => `<p><strong>${label}:</strong> ${escapeHtml(value)}</p>`)
+    .join('')
+
+  const email = await sendEmailMessage({
+    recipients: normalizeRecipients(process.env.EMAIL_TO),
+    subject: `New custom order request: ${order.item_type}`,
+    html: `<h2>A new custom order request was submitted</h2>${details}<p><a href="https://kemishalevy.com">kemishalevy.com</a></p>`,
+    text,
+    replyTo: order.email,
+  })
+
+  if (!email.sent && !email.skipped) {
+    console.error('Custom order email notification failed', email)
+  }
+
+  return { email }
 }
 
 export async function notifyBookingSubmission(booking) {

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useBookings } from '../../hooks/useBookings'
+import { useCustomOrders } from '../../hooks/useCustomOrders'
 
 const statusOptions = ['all', 'pending', 'confirmed', 'cancelled', 'done']
 const actionableStatuses = ['confirmed', 'cancelled', 'done']
@@ -210,8 +211,128 @@ function StatusEditor({ draft, saving, error, onClose, onChange, onSave }) {
   )
 }
 
+function formatOrderDate(createdAt) {
+  if (!createdAt) return 'Date unavailable'
+
+  const date = new Date(createdAt)
+  return Number.isNaN(date.getTime())
+    ? 'Date unavailable'
+    : new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+}
+
+function CustomOrderCard({ order }) {
+  return (
+    <article className="rounded-[1.5rem] border border-[#ede5dc] bg-[#fffdf8] p-5 shadow-[0_12px_30px_rgba(10,22,40,0.05)]">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] uppercase tracking-[0.14em] text-[#9b8f84]">
+            {formatOrderDate(order.created_at)}
+          </p>
+          <h3 className="mt-2 font-display text-2xl text-[#18120f]">{order.full_name}</h3>
+        </div>
+        <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-800">
+          {order.status || 'pending'}
+        </span>
+      </div>
+
+      <a
+        className="mt-1 inline-block break-all text-sm text-[#9b4f7a] underline-offset-2 hover:underline"
+        href={`mailto:${order.email}`}
+      >
+        {order.email}
+      </a>
+
+      <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+        <div className="rounded-xl border border-[#ede5dc] bg-white p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7a6d61]">Item</p>
+          <p className="mt-1 font-medium text-[#1c1612]">{order.item_type}</p>
+        </div>
+        <div className="rounded-xl border border-[#ede5dc] bg-white p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7a6d61]">Quantity &amp; size</p>
+          <p className="mt-1 text-[#1c1612]">
+            {order.quantity} {order.size ? `· ${order.size}` : '· Size not specified'}
+          </p>
+        </div>
+        <div className="rounded-xl border border-[#ede5dc] bg-white p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7a6d61]">Design supplied</p>
+          <p className="mt-1 text-[#1c1612]">{order.has_design ? 'Yes' : 'No'}</p>
+        </div>
+        {order.has_design ? (
+          <div className="rounded-xl border border-[#ede5dc] bg-white p-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7a6d61]">
+              Design follow-up
+            </p>
+            <p className="mt-1 text-[#1c1612]">
+              {order.design_contact_preference === 'describe'
+                ? 'Customer described the design below'
+                : 'Contact customer to discuss the design'}
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-[#ede5dc] bg-white p-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7a6d61]">
+              Design creation requested
+            </p>
+            <p className="mt-1 text-[#1c1612]">{order.needs_design ? 'Yes' : 'No'}</p>
+          </div>
+        )}
+      </div>
+
+      {order.design_description ? (
+        <div className="mt-3 rounded-xl border border-[#ede5dc] bg-white p-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7a6d61]">
+            Design description
+          </p>
+          <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#5c5248]">
+            {order.design_description}
+          </p>
+        </div>
+      ) : null}
+
+      <div className="mt-3 rounded-xl border border-[#ede5dc] bg-white p-3">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7a6d61]">Special note</p>
+        <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#5c5248]">
+          {order.special_note || 'No note provided.'}
+        </p>
+      </div>
+    </article>
+  )
+}
+
+function CustomOrdersSection({ customOrders, loading, error }) {
+  return (
+    <section className="overflow-hidden rounded-[2rem] border border-[#ede5dc] bg-white shadow-[0_18px_50px_rgba(10,22,40,0.08)]">
+      <div className="border-b border-[#ede5dc] bg-[#fffcf8] px-6 py-5">
+        <p className="section-kicker">Made for you</p>
+        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-display text-3xl text-[#18120f]">Custom order requests</h2>
+          {!loading && !error ? (
+            <span className="text-sm text-[#7a6d61]">{customOrders.length} total</span>
+          ) : null}
+        </div>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-[#5c5248]">
+          Review customer ideas, sizing, design preferences, and notes. Reply directly by email.
+        </p>
+      </div>
+
+      {loading ? (
+        <p className="p-6 text-sm text-[#5c5248]">Loading custom orders...</p>
+      ) : error ? (
+        <p className="p-6 text-sm text-[#c4788e]" role="alert">{error}</p>
+      ) : customOrders.length === 0 ? (
+        <p className="p-6 text-sm text-[#5c5248]">No custom order requests yet.</p>
+      ) : (
+        <div className="grid gap-4 p-4 lg:grid-cols-2">
+          {customOrders.map((order) => <CustomOrderCard key={order.id} order={order} />)}
+        </div>
+      )}
+    </section>
+  )
+}
+
 export function Dashboard() {
   const { bookings, loading, error, updateBookingStatus } = useBookings()
+  const customOrdersState = useCustomOrders()
   const [statusFilter, setStatusFilter] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [draft, setDraft] = useState(null)
@@ -476,6 +597,8 @@ export function Dashboard() {
           </>
         )}
       </section>
+
+      <CustomOrdersSection {...customOrdersState} />
 
       <StatusEditor
         draft={draft}
